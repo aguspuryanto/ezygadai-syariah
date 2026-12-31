@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-demo/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Rahasia lokal; hanya contoh yang boleh masuk repositori
+.env*
+!.env.example
+
+.vercel/
+supabase/.temp/
+supabase/.branches/
+npm-debug.log*
+.DS_Store

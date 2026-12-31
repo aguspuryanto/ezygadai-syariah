@@ -1,0 +1,38 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import ActionForm from "@/components/action-form";
+import { savePortal } from "@/app/org/operations";
+import { getOrg } from "@/lib/org";
+import { isManager } from "@/lib/roles";
+
+export default async function PortalSettingsPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { supabase, org, role } = await getOrg((await params).slug);
+  if (!isManager(role)) notFound();
+  const { data, error } = await supabase.from("organizations").select("portal_enabled,contact_phone,contact_hours").eq("id", org.id).single();
+  if (error) throw new Error("Gagal memuat pengaturan portal.");
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const link = `${h.get("x-forwarded-proto") ?? "http"}://${host}/nasabah/gabung/${org.slug}`;
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Portal nasabah</h1>
+      <section className="card mt-5 p-5">
+        <ActionForm action={savePortal} submit="Simpan">
+          <input type="hidden" name="org_id" value={org.id} />
+          <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="enabled" defaultChecked={data.portal_enabled} className="h-5 w-5" /> Terima pendaftaran dan pengajuan online</label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="label">Telepon layanan<input className="input" name="phone" type="tel" defaultValue={data.contact_phone ?? ""} /></label>
+            <label className="label">Jam layanan<input className="input" name="hours" maxLength={150} defaultValue={data.contact_hours ?? ""} placeholder="Senin–Jumat 08.00–16.00" /></label>
+          </div>
+        </ActionForm>
+      </section>
+      {data.portal_enabled && (
+        <section className="card mt-5 p-5 text-sm">
+          <h2 className="mb-2 font-bold">Tautan pendaftaran nasabah baru</h2>
+          <code className="block select-all break-all rounded-xl bg-slate-100 p-3">{link}</code>
+          <p className="mt-3 text-slate-500">Nasabah yang sudah terdaftar memakai kode aktivasi dari halaman datanya, bukan tautan ini.</p>
+        </section>
+      )}
+    </>
+  );
+}
