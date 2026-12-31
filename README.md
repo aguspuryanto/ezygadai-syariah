@@ -44,7 +44,7 @@ Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun i
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, dan `0006_customer_portal.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, dan `0007_separate_approval.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -67,7 +67,7 @@ Jangan pernah menaruh `service_role` key di browser atau repository.
 2. Petugas mendaftarkan nasabah dan memverifikasi identitas dengan KTP. Mengubah nama, NIK, atau tanggal lahir membatalkan verifikasi.
 3. Penaksir menambah barang, foto, dan taksiran. Riwayat taksiran tidak dapat diubah.
 4. Penaksir mengajukan pembiayaan. Batasnya diperiksa di database saat pengajuan dan saat persetujuan.
-5. Pemilik/admin menyetujui atau menolak. Setelah disetujui, data barang terkunci dan status tetap `draft` sampai dana cair.
+5. Pemilik/admin selain pengaju menyetujui atau menolak. Pengaju tidak dapat menyetujui pengajuannya sendiri, jadi jika pemilik/admin ikut mengajukan, perusahaan memerlukan minimal dua pemilik/admin. Setelah disetujui, data barang terkunci dan status tetap `draft` sampai dana cair.
 
 ## Akad dan pencairan
 1. Pemilik/admin mengatur ujrah per kategori: nominal tetap atau persentase nilai taksiran. Persentase dari jumlah pinjaman sengaja tidak tersedia (Fatwa DSN-MUI No. 25/DSN-MUI/III/2002).
@@ -76,8 +76,6 @@ Jangan pernah menaruh `service_role` key di browser atau repository.
 4. Kasir/admin mencairkan dana secara utuh dan mencetak bukti. Status menjadi `active`.
 
 Akad, tanda tangan, dan pencairan harus di hari yang sama (WIB). Jika lewat hari, akad disiapkan ulang dan naskah lama tersimpan sebagai tidak berlaku.
-
-Pengaju yang juga pemilik/admin dapat menyetujui pengajuannya sendiri.
 
 ## Pelunasan, perpanjangan, dan pengembalian
 - **Tagihan** = sisa pokok + ujrah terpakai. Ujrah dihitung per periode yang sudah dimulai (minimal satu) dan tidak pernah melebihi ujrah di akad. Tidak ada denda keterlambatan.

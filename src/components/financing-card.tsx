@@ -8,6 +8,8 @@ export default function FinancingCard({ item, slug, role, userId }: { item: Fina
   const open = item.status === "draft";
   const pending = open && item.approval_status === "pending";
   const manager = isManager(role);
+  // Database juga menolak persetujuan oleh pengajunya sendiri.
+  const canDecide = pending && manager && item.created_by !== userId;
   const canCancel = open && (manager || (pending && role === "appraiser" && item.created_by === userId));
   return (
     <article className="card p-5">
@@ -28,9 +30,10 @@ export default function FinancingCard({ item, slug, role, userId }: { item: Fina
       {(item.status !== "draft" || item.approval_status === "approved") && item.approval_status !== "rejected" && <Link href={`/org/${slug}/pembiayaan/${item.id}`} className="mt-3 inline-block text-sm font-semibold text-brand-700">Akad dan pembayaran</Link>}
       {item.notes && <p className="mt-3 text-sm">Catatan: {item.notes}</p>}
       {item.decision_notes && <p className="mt-3 text-sm">Catatan keputusan: {item.decision_notes}</p>}
-      {(canCancel || (pending && manager)) && (
+      {pending && manager && !canDecide && <p className="mt-3 text-sm text-amber-800">Anda yang mengajukan. Persetujuan harus dari pemilik atau admin lain.</p>}
+      {(canCancel || canDecide) && (
         <div className="mt-4 flex flex-wrap items-start gap-3 border-t border-slate-100 pt-4">
-          {pending && manager && (
+          {canDecide && (
             <>
               <ActionForm action={decideFinancing} submit="Setujui" className="space-y-2" confirm={`Setujui ${item.pledge_number} sebesar ${rupiah(item.principal_amount)}?`}>
                 <input type="hidden" name="id" value={item.id} /><input type="hidden" name="decision" value="approved" />
