@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Bell, CalendarClock, CalendarDays, ChevronRight, CirclePlus, Clock, FileText, Gem, HandCoins, Headset, History, Scale } from "lucide-react";
-import { FinancingRow, Skyline } from "@/components/portal-ui";
+import { Bell, CalendarClock, CalendarDays, ChevronRight, CirclePlus, Clock, FileText, HandCoins, Headset, History, Scale } from "lucide-react";
+import { FinancingRow, Logo, Skyline } from "@/components/portal-ui";
 import { firstPhotos, getFinancings, getNotices, getRequests, isRunning, requireProfiles } from "@/lib/customer";
 import { daysUntil, rupiah, tanggalSaja } from "@/lib/domain";
 
@@ -30,8 +30,8 @@ export default async function PortalHome() {
         <Skyline className="absolute -right-10 top-8 w-72 text-brand-500/20" />
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-700 text-white"><Gem size={26} /></div>
-            <div><div className="text-xl font-bold leading-tight text-brand-900">EzyGadai <span className="block text-base text-amber-700">Syariah</span></div></div>
+            <Logo className="h-14 w-14 shrink-0 text-brand-700" />
+            <div><div className="text-xl font-bold leading-tight text-brand-900">EzyGadai <span className="block text-base text-amber-700">Syariah</span></div><div className="text-xs italic text-brand-900">Amanah, Mudah, Sesuai Syariah</div></div>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/nasabah/notifikasi" aria-label={`Notifikasi, ${notices.length} baru`} className="relative p-2 text-brand-900">
@@ -51,12 +51,12 @@ export default async function PortalHome() {
           <p className="relative mt-1 text-sm text-emerald-100">Nasabah {profiles.map((p) => p.organization_name).join(", ")}</p>
         </section>
 
-        <section className="card p-5">
+        <section className="card p-4 sm:p-5">
           {next ? (
             <>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center gap-3"><HandCoins size={36} className="shrink-0 text-brand-600" /><div><h2 className="text-sm text-slate-600">Pinjaman Aktif Anda</h2><p className="text-2xl font-bold text-brand-900">{rupiah(total)}</p></div></div>
-                <div className="rounded-2xl bg-brand-100 px-4 py-2 text-right"><div className="flex items-center gap-1.5 text-xs text-slate-600"><CalendarClock size={15} /> Jatuh Tempo</div><div className="font-bold">{tanggalSaja(next.due_date)}</div></div>
+                <div className="flex items-center gap-2.5"><HandCoins size={32} className="shrink-0 text-brand-600" /><div><h2 className="text-sm text-slate-600">Pinjaman Aktif Anda</h2><p className="whitespace-nowrap text-xl font-bold text-brand-900 sm:text-2xl">{rupiah(total)}</p></div></div>
+                <div className="rounded-2xl bg-brand-100 px-3 py-2 text-right"><div className="flex items-center gap-1.5 text-xs text-slate-600"><CalendarClock size={15} /> Jatuh Tempo</div><div className="font-bold">{tanggalSaja(next.due_date)}</div></div>
               </div>
               <div role="progressbar" aria-label="Waktu berjalan" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} className="mt-4 h-1.5 rounded-full bg-slate-200"><div className={`h-full rounded-full ${left < 0 ? "bg-red-600" : "bg-brand-600"}`} style={{ width: `${progress}%` }} /></div>
               <div className="mt-3 flex items-center justify-between text-sm">
@@ -82,7 +82,7 @@ export default async function PortalHome() {
         </section>
 
         <section className="flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-amber-50 to-amber-100 p-5">
-          <div><h2 className="text-lg font-bold leading-snug text-brand-900">Gadai dengan Prinsip <span className="text-amber-700">Syariah</span></h2><p className="mt-1 text-sm">Kenali akad dan biayanya.</p><Link href="/nasabah/info" className="mt-3 inline-flex items-center rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Pelajari Lebih Lanjut <ChevronRight size={16} /></Link></div>
+          <div><h2 className="text-lg font-bold leading-snug text-brand-900">Gadai dengan Prinsip <span className="text-amber-700">Syariah</span> yang Amanah</h2><p className="mt-1 text-sm">Kenali akad dan biayanya.</p><Link href="/nasabah/info" className="mt-3 inline-flex items-center rounded-full bg-brand-700 px-4 py-2 text-sm font-semibold text-white">Pelajari Lebih Lanjut <ChevronRight size={16} /></Link></div>
           <Scale size={76} strokeWidth={1.3} className="shrink-0 text-amber-600" aria-hidden="true" />
         </section>
       </div>

@@ -1,6 +1,6 @@
-# EzyGadai Syariah — Tahap 5
+# EzyGadai Syariah — Tahap 6
 
-Fondasi MVP SaaS multi-tenant dengan dashboard responsif, PWA shell, dan skema database awal.
+SaaS multi-tenant untuk pergadaian syariah (rahn): dashboard petugas dari pendaftaran nasabah sampai pengembalian barang, dan portal untuk nasabah.
 
 ## Isi tahap 1
 - Next.js App Router + TypeScript + Tailwind CSS
@@ -37,13 +37,14 @@ Butuh Node.js 22+. Buka http://localhost:3001 dan masuk dengan salah satu akun b
 | `penaksir@demo.test` | Penaksir |
 | `kasir@demo.test` | Kasir |
 | `viewer@demo.test` | Hanya lihat |
+| `nasabah@demo.test` | Nasabah (portal `/nasabah`) |
 
 Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun ini tidak ada di Supabase. Backend demo (`scripts/`) bukan untuk produksi.
 
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, dan `0005_settlement_extension_return.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, dan `0006_customer_portal.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -86,10 +87,30 @@ Pengaju yang juga pemilik/admin dapat menyetujui pengajuannya sendiri.
 
 Wanprestasi dan lelang belum tersedia.
 
+## Portal nasabah
+Alamatnya `/nasabah`. Nasabah melihat pinjaman, tagihan hari ini, akad, dan riwayat pembayaran; mengajukan gadai baru beserta foto; mengajukan perpanjangan; mengirim pesan; dan mengubah kontaknya. Pembayaran online belum tersedia.
+
+### Menghubungkan akun
+Ada dua cara:
+- **Nasabah yang sudah terdaftar:** petugas membuat kode aktivasi di halaman data nasabah. Identitas nasabah harus sudah diverifikasi. Kode berlaku 7 hari, sekali pakai, dan dimasukkan nasabah di `/nasabah/mulai`.
+- **Nasabah baru:** pemilik/admin mengaktifkan pendaftaran online di menu **Portal nasabah**, lalu membagikan tautan `/nasabah/gabung/<slug-perusahaan>`. Identitas tetap harus diverifikasi petugas dengan KTP.
+
+Petugas dapat mencabut akses portal dari halaman data nasabah. Satu akun dapat terhubung ke beberapa perusahaan.
+
+### Menangani pengajuan dan pesan
+- Pengajuan masuk ke menu **Pengajuan online**. Pengajuan hanya permintaan: taksiran, persetujuan, akad, dan pembayaran tetap melalui alur petugas.
+- Status berubah menjadi "Diproses" saat pembiayaan diajukan petugas atau akad perpanjangan berlaku. Petugas dapat menolak dengan alasan.
+- Pesan nasabah dibalas di menu **Pesan nasabah**. Notifikasi hanya tampil di dalam portal, belum dikirim lewat email atau WhatsApp.
+- Batas per nasabah: 5 pengajuan gadai yang menunggu, 10 foto per barang, dan 20 pesan per jam.
+
+Jika pendaftaran online dimatikan, pendaftaran dan pengajuan baru ditutup. Nasabah yang sudah terhubung tetap dapat melihat datanya.
+
+Akun nasabah tidak membaca tabel secara langsung, hanya melalui fungsi `my_*` yang dibatasi ke datanya sendiri.
+
 ## PWA
 Jalankan `npm run build && npm start`, lalu akses melalui HTTPS (localhost diperbolehkan untuk pengembangan). Browser akan mendaftarkan `public/sw.js`. Gunakan Chrome/Edge menu Install App untuk memasang aplikasi.
 
-Untuk produksi, tambahkan ikon PNG asli ukuran 192x192 dan 512x512 di `public/icons/` (folder disiapkan; ikon belum disertakan). Uji cache dan pembaruan service worker sebelum rilis.
+Service worker hanya menyimpan aset statis; halaman dan data tidak di-cache. Ikon di `public/icons/` (192x192 dan 512x512) masih sederhana; ganti dengan logo resmi sebelum rilis.
 
 ## Model data
 - organizations: tenant/perusahaan
@@ -99,6 +120,9 @@ Untuk produksi, tambahkan ikon PNG asli ukuran 192x192 dan 512x512 di `public/ic
 - collaterals: barang jaminan (emas/kendaraan/elektronik/lainnya)
 - pledges: akad/transaksi rahn
 - payments: pembayaran dan pelunasan
+- customer_requests: pengajuan online (gadai baru dan perpanjangan)
+- customer_messages: pesan antara nasabah dan petugas
+- portal_codes: hash kode aktivasi portal
 
 ## Catatan keamanan & syariah
 RLS adalah lapisan awal isolasi tenant, bukan pengganti audit keamanan. Audit trail dan aturan transisi status akad masih perlu diselesaikan sebelum data produksi.

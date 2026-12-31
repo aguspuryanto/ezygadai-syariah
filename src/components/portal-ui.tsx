@@ -14,6 +14,16 @@ export function Skyline({ className }: { className?: string }) {
   );
 }
 
+export function Logo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path d="M5 43V21L24 6l19 15v22h-9V27c0-6-6-8-10-12-4 4-10 6-10 12v16z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M19 43v-9c0-3 3-5 5-7 2 2 5 4 5 7v9z" fill="currentColor" />
+      <path d="m24 9 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" className="text-amber-400" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function PageTitle({ children, back = "/nasabah" }: { children: ReactNode; back?: string }) {
   return (
     <header className="flex items-center gap-2 bg-white px-3 py-4 shadow-sm">
@@ -38,16 +48,19 @@ export function Thumb({ url, category, name }: { url?: string; category: Categor
     : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-brand-700"><Icon size={26} /></div>;
 }
 
+/** Tanggal akad yang berlaku; sebelum dana cair, tanggal pengajuan. */
+const rowDate = (f: MyFinancing) => ["active", "due", "redeemed", "closed"].includes(f.status) ? f.start_date : f.created_at.slice(0, 10);
+
 export function FinancingRow({ item, photo }: { item: MyFinancing; photo?: string }) {
   return (
     <Link href={`/nasabah/transaksi/${item.id}`} className="flex items-center gap-3 py-3">
       <Thumb url={photo} category={item.category} name={item.collateral_name} />
       <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">Gadai {item.collateral_name}</div>
+        <div className="line-clamp-2 break-words font-semibold leading-snug">Gadai {item.collateral_name}</div>
         <div className="truncate text-xs text-slate-500">No. {item.pledge_number}</div>
         <div className="mt-1"><StatusChip item={item} /></div>
       </div>
-      <div className="shrink-0 text-right"><div className="text-xs text-slate-500">{tanggalSaja(item.created_at.slice(0, 10))}</div><div className="mt-1 font-bold text-brand-900">{rupiah(item.principal_amount)}</div></div>
+      <div className="shrink-0 text-right"><div className="text-xs text-slate-500">{tanggalSaja(rowDate(item))}</div><div className="mt-1 font-bold text-brand-900">{rupiah(item.principal_amount)}</div></div>
     </Link>
   );
 }

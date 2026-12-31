@@ -45,7 +45,7 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
               <div className="flex justify-between"><dt>Ujrah terpakai</dt><dd>{rupiah(item.ujrah_due ?? 0)}</dd></div>
               <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold"><dt>Total</dt><dd>{rupiah((item.outstanding_principal ?? 0) + (item.ujrah_due ?? 0))}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-slate-500">Dasar ujrah: {item.ujrah_basis}. Pelunasan dilakukan di {item.organization_name}.</p>
+            <p className="mt-3 text-xs text-slate-500">Ujrah di akad: {rupiah(item.ujrah_amount)} ({item.ujrah_basis}). Yang ditagih hanya periode yang sudah dimulai. Pelunasan dilakukan di {item.organization_name}.</p>
           </section>
         )}
 
