@@ -86,6 +86,7 @@ async function seed() {
 
   // Nasabah demo: terhubung ke data Rizky Pratama lewat kode aktivasi, seperti alur aslinya.
   await call("owner", "select public.set_portal_settings($1, true, '081200000000', 'Senin–Jumat 08.00–16.00')", [org]);
+  await call("owner", "select public.set_payment_account($1, 'Bank Contoh', '0000000000', 'CONTOH DEMO, JANGAN TRANSFER')", [org]);
   const rizky = (await admin("select id from public.customers where full_name = 'Rizky Pratama'")).rows[0].id;
   id.customer = (await createUser("nasabah@demo.test", PASSWORD, { full_name: "Rizky Pratama" })).id;
   await call("customer", "select public.redeem_portal_code($1)", [await call("cashier", "select public.create_portal_code($1)", [rizky])]);

@@ -225,6 +225,21 @@ export async function settle(_: FormState, form: FormData): Promise<FormState> {
   return runRpc("settle_financing", payment(form));
 }
 
+export async function confirmProof(_: FormState, form: FormData): Promise<FormState> {
+  return runRpc("confirm_payment_proof", { target_proof: field(form, "id") });
+}
+
+export async function rejectProof(_: FormState, form: FormData): Promise<FormState> {
+  return runRpc("reject_payment_proof", { target_proof: field(form, "id"), reason: field(form, "reason") });
+}
+
+export async function savePaymentAccount(_: FormState, form: FormData): Promise<FormState> {
+  const result = await runRpc("set_payment_account", {
+    org_id: field(form, "org_id"), bank: field(form, "bank"), account: field(form, "account"), holder: field(form, "holder"),
+  });
+  return result.error ? result : { success: "Rekening tersimpan." };
+}
+
 export async function prepareExtension(_: FormState, form: FormData): Promise<FormState> {
   const reduction = parseRupiah(field(form, "reduction"));
   const tenor = text(form, "tenor");

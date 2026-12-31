@@ -5,6 +5,7 @@ import { ContractSigning, ContractSummary, type Contract } from "@/components/co
 import FinancingCard from "@/components/financing-card";
 import RequestNotice, { type OnlineRequest } from "@/components/request-notice";
 import PayFields from "@/components/pay-fields";
+import PaymentProofs, { type PaymentProof } from "@/components/payment-proof";
 import { cancelExtension, completeExtension, disburse, prepareContract, prepareExtension, returnCollateral, settle } from "@/app/org/operations";
 import { PAYMENT_LABEL, isOverdue, isUuid, rupiah, tanggal, tanggalSaja, todayJakarta, type Financing } from "@/lib/domain";
 import { getOrg } from "@/lib/org";
@@ -22,7 +23,7 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
   const { supabase, org, role, user } = await getOrg(slug);
   if (!isUuid(id)) notFound();
   const own = (table: string, columns: string) => supabase.from(table).select(columns).eq("organization_id", org.id).eq("pledge_id", id);
-  const [financingResult, contractResult, disbursementResult, paymentResult, returnResult, quoteResult, policyResult, requestResult] = await Promise.all([
+  const [financingResult, contractResult, disbursementResult, paymentResult, returnResult, quoteResult, policyResult, requestResult, proofResult] = await Promise.all([
     supabase.from("financing_list").select("*").eq("organization_id", org.id).eq("id", id).maybeSingle(),
     own("contracts", "id,kind,contract_text,principal_amount,principal_reduction,ujrah_settled,ujrah_amount,ujrah_basis,start_date,due_date,prepared_by_name,prepared_at,signed_at,voided_at,effective_at,superseded_at").order("prepared_at", { ascending: false }),
     own("disbursements", "id,receipt_number,amount,method,disbursed_by_name,disbursed_at").maybeSingle(),
@@ -31,8 +32,9 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
     supabase.rpc("financing_quote", { target_pledge: id }),
     supabase.from("financing_policies").select("category,max_tenor_days").eq("organization_id", org.id),
     supabase.from("request_list").select("*").eq("pledge_id", id).eq("status", "open").maybeSingle(),
+    own("payment_proof_list", "*").order("created_at", { ascending: false }),
   ]);
-  if ([financingResult, contractResult, disbursementResult, paymentResult, returnResult, quoteResult, policyResult, requestResult].some((r) => r.error)) throw new Error("Gagal memuat pembiayaan.");
+  if ([financingResult, contractResult, disbursementResult, paymentResult, returnResult, quoteResult, policyResult, requestResult, proofResult].some((r) => r.error)) throw new Error("Gagal memuat pembiayaan.");
   if (!financingResult.data) notFound();
   const item = financingResult.data as Financing;
   const contracts = ((contractResult.data ?? []) as unknown as Contract[]).filter((c) => !c.voided_at);
@@ -47,6 +49,8 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
 
   const request = requestResult.data as OnlineRequest | null;
   const cashier = canDisburse(role);
+  const proofs = (proofResult.data ?? []) as unknown as PaymentProof[];
+  const waiting = proofs.some((p) => p.status === "open");
   const ready = item.status === "draft" && item.approval_status === "approved";
   const today = todayJakarta();
   const expired = Boolean(first && ready && first.start_date !== today);
@@ -63,6 +67,7 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
       <FinancingCard item={item} slug={org.slug} role={role} userId={user.id} />
 
       {request && <RequestNotice request={request} editable={canEditCustomer(role)} />}
+      <PaymentProofs proofs={proofs} editable={cashier} />
 
       {quote && (
         <section className="card mt-5 p-5">
@@ -73,7 +78,8 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
             <div><dt className="text-slate-500">Ujrah terpakai ({quote.days_used} hari)</dt><dd>{rupiah(quote.ujrah_due)}</dd></div>
             <div><dt className="text-slate-500">Total</dt><dd className="text-lg font-bold">{rupiah(quote.total)}</dd></div>
           </dl>
-          {cashier && (
+          {cashier && waiting && <p className="text-sm text-slate-500">Periksa bukti transfer di atas lebih dulu.</p>}
+          {cashier && !waiting && (
             <ActionForm action={settle} submit={`Terima pelunasan ${rupiah(quote.total)}`} confirm={`Pembayaran ${rupiah(quote.total)} sudah diterima? Pencatatan ini tidak dapat dibatalkan.`}>
               {pledgeId}<input type="hidden" name="expected" value={quote.total} /><PayFields />
             </ActionForm>
@@ -99,7 +105,7 @@ export default async function FinancingDetailPage({ params }: { params: Promise<
               {extensionExpired && <Expired />}
               <h3 className="mb-3 mt-5 text-sm font-bold">Tanda tangan kedua pihak</h3>
               <ContractSigning contract={pendingExtension} orgId={org.id} editable={cashier && !extensionExpired} />
-              {cashier && pendingExtension.signed_at && !extensionExpired && (() => {
+              {cashier && !waiting && pendingExtension.signed_at && !extensionExpired && (() => {
                 const total = pendingExtension.ujrah_settled + pendingExtension.principal_reduction;
                 return (
                   <ActionForm action={completeExtension} submit={`Terima ${rupiah(total)} dan perpanjang`} className="mt-5 space-y-4" confirm={`Pembayaran ${rupiah(total)} sudah diterima? Akad perpanjangan langsung berlaku.`}>

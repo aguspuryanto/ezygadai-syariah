@@ -4,6 +4,7 @@ export const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[];
 
 export const PHOTO_BUCKET = "collateral-photos";
 export const CONTRACT_BUCKET = "contract-documents";
+export const PROOF_BUCKET = "payment-proofs";
 
 export type Financing = {
   id: string; customer_id: string; collateral_id: string; pledge_number: string;
@@ -45,6 +46,8 @@ export const isOverdue = ({ status, due_date }: Pick<Financing, "status" | "due_
 export const PAYMENT_LABEL: Record<string, string> = {
   settlement: "Pelunasan", extension: "Perpanjangan", ujrah: "Ujrah", principal: "Pokok", other: "Lainnya",
 };
+
+export const PROOF_LABEL: Record<string, string> = { open: "Menunggu diperiksa", confirmed: "Diterima", rejected: "Ditolak", cancelled: "Dibatalkan nasabah" };
 
 export const metode = (method: string, reference: string | null) =>
   method === "cash" ? "Tunai" : `Transfer${reference ? ` (${reference})` : ""}`;

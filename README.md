@@ -46,7 +46,7 @@ Folder ini tidak terenkripsi dan tidak ikut ke Git, jadi jangan isi dengan data 
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, `0008_reports.sql`, dan `0009_simulation.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, `0008_reports.sql`, `0009_simulation.sql`, dan `0010_payment_proofs.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos`, `contract-documents`, dan `payment-proofs`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -116,7 +116,15 @@ Petugas dapat mencabut akses portal dari halaman data nasabah. Satu akun dapat t
 - Halaman **Bantuan** menampilkan tombol WhatsApp jika telepon layanan di menu **Portal nasabah** berupa nomor ponsel Indonesia (08… atau +628…). Telepon kantor hanya tampil sebagai nomor telepon.
 - **Simulasi pinjaman** (`/nasabah/simulasi`) memakai batas pembiayaan dan tarif ujrah dari menu **Kebijakan**. Hasilnya perkiraan, karena nilai barang diisi nasabah sendiri. Rumusnya ada di `src/lib/simulation.ts` dan harus sama dengan migrasi `0003` dan `0004`.
 
-Jika pendaftaran online dimatikan, pendaftaran dan pengajuan baru ditutup. Nasabah yang sudah terhubung tetap dapat melihat datanya.
+### Pelunasan lewat transfer
+1. Pemilik mengisi rekening tujuan di menu **Portal nasabah**. Tanpa rekening, pilihan ini tidak muncul.
+2. Nasabah membuka detail transaksi, mentransfer jumlah yang tertera, lalu mengirim foto atau PDF buktinya.
+3. Bukti muncul di **Pengajuan online**. Pemilik, admin, atau kasir mencocokkannya dengan mutasi rekening, lalu mengonfirmasi atau menolak dengan alasan.
+4. Setelah dikonfirmasi, pinjaman lunas dan kuitansi dibuat.
+
+Ujrah dihitung pada tanggal transfer, bukan tanggal pemeriksaan. Tanggal transfer yang diterima adalah 7 hari terakhir. Selama ada bukti yang belum diperiksa, pembayaran lain untuk pinjaman itu ditolak agar tidak tercatat dua kali. Fitur ini hanya untuk pelunasan penuh; perpanjangan tetap memerlukan tanda tangan akad baru di tempat.
+
+Jika pendaftaran online dimatikan, pendaftaran, pengajuan baru, dan pengiriman bukti transfer ditutup. Nasabah yang sudah terhubung tetap dapat melihat datanya.
 
 Akun nasabah tidak membaca tabel secara langsung, hanya melalui fungsi `my_*` yang dibatasi ke datanya sendiri.
 

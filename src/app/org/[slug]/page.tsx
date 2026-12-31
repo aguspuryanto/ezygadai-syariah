@@ -15,10 +15,11 @@ export default async function OrgDashboard({ params }: { params: Promise<{ slug:
     count("pledges").eq("status", "active").lt("due_date", isoDate(now)),
     count("pledges").eq("status", "redeemed"),
     count("customer_requests").eq("status", "open"),
+    count("payment_proofs").eq("status", "open"),
     count("message_threads").gt("unread", 0),
   ]);
   if (results.some((r) => r.error)) throw new Error("Gagal memuat ringkasan.");
-  const labels = ["Nasabah terdaftar", "Barang jaminan tercatat", "Menunggu persetujuan", "Akad aktif", "Jatuh tempo 7 hari", "Lewat jatuh tempo", "Barang siap diambil", "Pengajuan online", "Pesan belum dibalas"];
+  const labels = ["Nasabah terdaftar", "Barang jaminan tercatat", "Menunggu persetujuan", "Akad aktif", "Jatuh tempo 7 hari", "Lewat jatuh tempo", "Barang siap diambil", "Pengajuan online", "Bukti transfer menunggu", "Pesan belum dibalas"];
 
   return (
     <>

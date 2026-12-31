@@ -60,6 +60,20 @@ export async function cancelRequest(_: FormState, form: FormData): Promise<FormS
   return "error" in result ? result : {};
 }
 
+export async function submitPaymentProof(_: FormState, form: FormData): Promise<FormState> {
+  const date = field(form, "paid_on");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Pilih tanggal transfer." };
+  const result = await call("submit_payment_proof", {
+    target_pledge: field(form, "id"), transfer_date: date, expected_total: Number(field(form, "expected")), sender_info: field(form, "sender"), proof_path: field(form, "path"),
+  });
+  return "error" in result ? result : {};
+}
+
+export async function cancelPaymentProof(_: FormState, form: FormData): Promise<FormState> {
+  const result = await call("cancel_my_payment_proof", { target_proof: field(form, "id") });
+  return "error" in result ? result : {};
+}
+
 export async function sendMessage(_: FormState, form: FormData): Promise<FormState> {
   const result = await call("send_my_message", { target_customer: field(form, "id"), message: field(form, "message") });
   return "error" in result ? result : { success: "Terkirim." };

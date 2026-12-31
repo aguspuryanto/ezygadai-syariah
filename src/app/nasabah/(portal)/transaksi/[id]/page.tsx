@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionForm from "@/components/action-form";
 import { PageTitle, StatusChip } from "@/components/portal-ui";
-import { submitExtension } from "@/app/nasabah/actions";
-import { customerRows, getFinancings, getProfiles, getRequests, isRunning } from "@/lib/customer";
+import TransferForm from "@/components/transfer-form";
+import { cancelPaymentProof, submitExtension } from "@/app/nasabah/actions";
+import { customerRows, getFinancings, getProfiles, getProofs, getRequests, isRunning, type TransferOption } from "@/lib/customer";
 import { PAYMENT_LABEL, daysUntil, rupiah, tanggal, tanggalSaja } from "@/lib/domain";
 
 type Contract = { id: string; kind: string; contract_text: string; start_date: string; superseded_at: string | null; effective_at: string | null };
@@ -11,14 +12,16 @@ type Payment = { id: string; kind: string; receipt_number: string; amount: numbe
 
 export default async function TransactionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [financings, requests, profiles] = await Promise.all([getFinancings(), getRequests(), getProfiles()]);
+  const [financings, requests, profiles, proofs] = await Promise.all([getFinancings(), getRequests(), getProfiles(), getProofs()]);
   const item = financings.find((f) => f.id === id);
   if (!item) notFound();
-  const [contracts, payments] = await Promise.all([
+  const [contracts, payments, transfer] = await Promise.all([
     customerRows<Contract>("my_contracts", { target_pledge: id }), customerRows<Payment>("my_payments", { target_pledge: id }),
+    customerRows<TransferOption>("my_transfer_options", { target_pledge: id }),
   ]);
   const running = isRunning(item);
   const pending = requests.find((r) => r.pledge_id === id && r.status === "open");
+  const proof = proofs.find((p) => p.pledge_id === id);
   const portalOpen = profiles.find((p) => p.id === item.customer_id)?.portal_enabled;
   const left = daysUntil(item.due_date);
   return (
@@ -45,7 +48,25 @@ export default async function TransactionPage({ params }: { params: Promise<{ id
               <div className="flex justify-between"><dt>Ujrah terpakai</dt><dd>{rupiah(item.ujrah_due ?? 0)}</dd></div>
               <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-bold"><dt>Total</dt><dd>{rupiah((item.outstanding_principal ?? 0) + (item.ujrah_due ?? 0))}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-slate-500">Ujrah di akad: {rupiah(item.ujrah_amount)} ({item.ujrah_basis}). Yang ditagih hanya periode yang sudah dimulai. Pelunasan dilakukan di {item.organization_name}.</p>
+            <p className="mt-3 text-xs text-slate-500">Ujrah di akad: {rupiah(item.ujrah_amount)} ({item.ujrah_basis}). Yang ditagih hanya periode yang sudah dimulai. Pelunasan dapat dilakukan di {item.organization_name}{transfer.length > 0 && " atau lewat transfer di bawah"}.</p>
+          </section>
+        )}
+
+        {running && (transfer.length > 0 || proof?.status === "open") && (
+          <section id="transfer" className="card p-5">
+            <h2 className="mb-3 font-bold">Lunasi lewat transfer</h2>
+            {proof?.status === "open" ? (
+              <>
+                <p className="text-sm">Bukti transfer <b>{rupiah(proof.amount)}</b> tanggal {tanggalSaja(proof.paid_on)} sudah dikirim dan menunggu diperiksa petugas.</p>
+                <ActionForm action={cancelPaymentProof} submit="Batalkan bukti ini" buttonClass="btn-secondary text-red-700" className="mt-3 space-y-2" confirm="Batalkan hanya jika bukti ini salah kirim. Lanjutkan?"><input type="hidden" name="id" value={proof.id} /></ActionForm>
+              </>
+            ) : (
+              <>
+                {proof?.status === "rejected" && <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Bukti sebelumnya ditolak: {proof.response}</p>}
+                <TransferForm pledgeId={item.id} folder={`${item.organization_id}/${item.id}`} options={transfer} />
+                <p className="mt-3 text-xs text-slate-500">Pinjaman menjadi lunas setelah petugas memastikan dana masuk. Pembayaran di sini hanya untuk pelunasan penuh; jika jumlah transfer Anda berbeda, hubungi petugas.</p>
+              </>
+            )}
           </section>
         )}
 

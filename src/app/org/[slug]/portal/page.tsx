@@ -1,14 +1,14 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import ActionForm from "@/components/action-form";
-import { savePortal } from "@/app/org/operations";
+import { savePaymentAccount, savePortal } from "@/app/org/operations";
 import { getOrg } from "@/lib/org";
 import { isManager } from "@/lib/roles";
 
 export default async function PortalSettingsPage({ params }: { params: Promise<{ slug: string }> }) {
   const { supabase, org, role } = await getOrg((await params).slug);
   if (!isManager(role)) notFound();
-  const { data, error } = await supabase.from("organizations").select("portal_enabled,contact_phone,contact_hours").eq("id", org.id).single();
+  const { data, error } = await supabase.from("organizations").select("portal_enabled,contact_phone,contact_hours,bank_name,bank_account,bank_holder").eq("id", org.id).single();
   if (error) throw new Error("Gagal memuat pengaturan portal.");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -25,6 +25,20 @@ export default async function PortalSettingsPage({ params }: { params: Promise<{
             <label className="label">Jam layanan<input className="input" name="hours" maxLength={150} defaultValue={data.contact_hours ?? ""} placeholder="Senin–Jumat 08.00–16.00" /></label>
           </div>
         </ActionForm>
+      </section>
+      <section className="card mt-5 p-5">
+        <h2 className="font-bold">Rekening untuk pelunasan</h2>
+        <p className="mb-4 mt-1 text-sm text-slate-500">Ditampilkan kepada nasabah yang melunasi lewat transfer. Kosongkan semuanya untuk menutup pembayaran lewat transfer. Hanya pemilik yang dapat mengubahnya.</p>
+        {role === "owner" ? (
+          <ActionForm action={savePaymentAccount} submit="Simpan rekening" confirm="Nasabah akan mentransfer ke rekening yang Anda simpan. Isinya sudah benar?">
+            <input type="hidden" name="org_id" value={org.id} />
+            <div className="grid gap-4 md:grid-cols-3">
+              <label className="label">Bank<input className="input" name="bank" maxLength={60} defaultValue={data.bank_name ?? ""} placeholder="BSI" /></label>
+              <label className="label">Nomor rekening<input className="input" name="account" inputMode="numeric" maxLength={30} defaultValue={data.bank_account ?? ""} /></label>
+              <label className="label">Nama pemilik rekening<input className="input" name="holder" maxLength={100} defaultValue={data.bank_holder ?? ""} /></label>
+            </div>
+          </ActionForm>
+        ) : <p className="text-sm">{data.bank_account ? `${data.bank_name} ${data.bank_account} a.n. ${data.bank_holder}` : "Belum diatur."}</p>}
       </section>
       {data.portal_enabled && (
         <section className="card mt-5 p-5 text-sm">

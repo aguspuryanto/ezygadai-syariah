@@ -20,6 +20,11 @@ export type MyRequest = {
   id: string; customer_id: string; organization_id: string; organization_name: string; kind: "pledge" | "extension"; collateral_id: string | null;
   pledge_id: string | null; collateral_name: string; amount: number; tenor_days: number; status: string; response: string | null; created_at: string;
 };
+export type TransferOption = { paid_on: string; principal: number; ujrah: number; total: number; bank_name: string; bank_account: string; bank_holder: string };
+export type MyProof = {
+  id: string; pledge_id: string; collateral_name: string; paid_on: string; amount: number; sender: string; file_path: string; status: string;
+  response: string | null; handled_at: string | null; created_at: string;
+};
 
 async function rows<T>(name: string, args?: Record<string, unknown>): Promise<T[]> {
   const { supabase } = await requireUser();
@@ -36,6 +41,7 @@ export const requireProfiles = cache(async () => {
 });
 export const getFinancings = cache(() => rows<MyFinancing>("my_financings"));
 export const getRequests = cache(() => rows<MyRequest>("my_requests"));
+export const getProofs = cache(() => rows<MyProof>("my_payment_proofs"));
 export const customerRows = rows;
 
 export const isRunning = (f: MyFinancing) => f.status === "active" || f.status === "due";
@@ -45,7 +51,7 @@ export const REQUEST_LABEL: Record<string, string> = { open: "Menunggu petugas",
 export type Notice = { key: string; text: string; href: string; urgent?: boolean };
 
 export const getNotices = cache(async (): Promise<Notice[]> => {
-  const [profiles, financings, requests] = await Promise.all([getProfiles(), getFinancings(), getRequests()]);
+  const [profiles, financings, requests, proofs] = await Promise.all([getProfiles(), getFinancings(), getRequests(), getProofs()]);
   const notices: Notice[] = [];
   for (const f of financings) {
     const href = `/nasabah/transaksi/${f.id}`;
@@ -58,6 +64,11 @@ export const getNotices = cache(async (): Promise<Notice[]> => {
   const recent = Date.now() - 14 * 864e5;
   for (const r of requests) if (r.status === "rejected" && new Date(r.created_at).getTime() > recent) {
     notices.push({ key: r.id, href: `/nasabah/pengajuan/${r.id}`, text: `Pengajuan ${r.collateral_name} ditolak: ${r.response}` });
+  }
+  // Hanya bukti terakhir tiap pinjaman yang masih berjalan; daftar sudah urut dari yang terbaru.
+  for (const f of financings) {
+    const last = isRunning(f) && proofs.find((p) => p.pledge_id === f.id);
+    if (last && last.status === "rejected") notices.push({ key: last.id, urgent: true, href: `/nasabah/transaksi/${f.id}#transfer`, text: `Bukti transfer ${f.collateral_name} ditolak: ${last.response}` });
   }
   return notices;
 });
