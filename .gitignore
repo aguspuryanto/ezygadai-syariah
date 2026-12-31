@@ -14,3 +14,7 @@ supabase/.temp/
 supabase/.branches/
 npm-debug.log*
 .DS_Store
+
+# Dokumen penawaran
+/docs/plan_proposal.md
+/docs/Proposal*
