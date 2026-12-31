@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .next-demo/
+.demo-data/
 out/
 *.tsbuildinfo
 next-env.d.ts

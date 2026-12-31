@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:demo": "node scripts/demo.mjs",
+    "demo:reset": "node scripts/demo.mjs --reset",
     "build": "next build",
     "start": "next start",
     "lint": "eslint ."

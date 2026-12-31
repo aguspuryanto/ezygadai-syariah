@@ -39,7 +39,9 @@ Butuh Node.js 22+. Buka http://localhost:3001 dan masuk dengan salah satu akun b
 | `viewer@demo.test` | Hanya lihat |
 | `nasabah@demo.test` | Nasabah (masuk di `/nasabah/masuk`) |
 
-Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun ini tidak ada di Supabase. Backend demo (`scripts/`) bukan untuk produksi.
+Data tersimpan di folder `.demo-data` (database, akun, foto, dan dokumen) dan tetap ada saat demo dijalankan lagi. Migrasi baru diterapkan otomatis ke data itu. Untuk menghapus semuanya dan kembali ke data contoh, hentikan demo lalu jalankan `npm run demo:reset`.
+
+Folder ini tidak terenkripsi dan tidak ikut ke Git, jadi jangan isi dengan data nasabah asli. Akun dan datanya tidak pindah ke Supabase. Setelah Supabase siap, ikuti bagian Supabase di bawah dan jalankan `npm run dev`. Backend demo (`scripts/`) bukan untuk produksi.
 
 ## Menyiapkan database
 1. Buat project di Supabase.
