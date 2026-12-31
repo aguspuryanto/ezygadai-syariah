@@ -135,7 +135,8 @@ export async function startBackend({ port, appOrigin, autoConfirm = true }) {
       let tail = "";
       for (const [key, value] of url.searchParams) {
         if (key === "select" || key === "columns") continue;
-        if (key === "order") { const [c, d] = value.split("."); tail = ` order by ${ident(c)} ${d === "desc" ? "desc" : "asc"}${tail}`; continue; }
+        if (key === "order") { tail = ` order by ${value.split(",").map((o) => { const [c, d] = o.split("."); return `${ident(c)} ${d === "desc" ? "desc" : "asc"}`; })}${tail}`; continue; }
+        if (key === "offset") { tail += ` offset ${Number(value)}`; continue; }
         if (key === "limit") { tail += ` limit ${Number(value)}`; continue; }
         const dot = value.indexOf("."), op = OPS[value.slice(0, dot)];
         if (!op) throw new Error("Filter tidak didukung: " + value);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Building2, Coins, FileText, Gem, Inbox, LayoutDashboard, LogOut, MessageSquare, Smartphone, SlidersHorizontal, UserCog, Users } from "lucide-react";
+import { BarChart3, Building2, Coins, FileText, Gem, Inbox, LayoutDashboard, LogOut, MessageSquare, Smartphone, SlidersHorizontal, UserCog, Users } from "lucide-react";
 import { logout } from "@/app/auth/actions";
 import { getOrg } from "@/lib/org";
 import { ROLE_LABEL, isManager } from "@/lib/roles";
@@ -19,6 +19,7 @@ export default async function OrgLayout({ children, params }: { children: ReactN
           <Link className="sidebar-link" href={`/org/${org.slug}/nasabah`}><Users size={18} /> Nasabah</Link>
           <Link className="sidebar-link" href={`/org/${org.slug}/jaminan`}><Gem size={18} /> Barang jaminan</Link>
           <Link className="sidebar-link" href={`/org/${org.slug}/pembiayaan`}><Coins size={18} /> Pembiayaan</Link>
+          <Link className="sidebar-link" href={`/org/${org.slug}/laporan`}><BarChart3 size={18} /> Laporan</Link>
           <Link className="sidebar-link" href={`/org/${org.slug}/pengajuan`}><Inbox size={18} /> Pengajuan online</Link>
           <Link className="sidebar-link" href={`/org/${org.slug}/pesan`}><MessageSquare size={18} /> Pesan nasabah</Link>
           {isManager(role) && <Link className="sidebar-link" href={`/org/${org.slug}/portal`}><Smartphone size={18} /> Portal nasabah</Link>}

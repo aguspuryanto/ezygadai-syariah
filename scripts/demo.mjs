@@ -54,8 +54,10 @@ const SAMPLES = [
   // Angka terakhir: berapa hari lalu dana dicairkan (tenor 60 hari).
   ["Rizky Pratama", "3201010101880004", "gold", "Kalung emas", "24K, 8 gram", 9000000, 8000000, 5000000, "approved", 25],
   ["Nur Aisyah", "3201010101920005", "gold", "Gelang emas", "22K, 10 gram", 10000000, 9000000, 6000000, "approved", 63],
+  // Sudah dilunasi hari ini; barangnya belum diambil.
+  ["Hendra Wijaya", "3201010101870006", "electronics", "Tablet", "Layar 11 inci, dengan pengisi daya", 7000000, 6000000, 3000000, "approved", 35, true],
 ];
-for (const [name, nik, category, item, description, market, appraised, amount, decision, daysAgo] of SAMPLES) {
+for (const [name, nik, category, item, description, market, appraised, amount, decision, daysAgo, settled] of SAMPLES) {
   const customer = await call("cashier", "insert into public.customers (organization_id, full_name, nik, phone, birth_date, address) values ($1, $2, $3, '081200000000', '1990-01-01', 'Alamat contoh') returning id", [org, name, nik]);
   await call("cashier", "select public.verify_customer_identity($1)", [customer]);
   const collateral = await call("appraiser", "insert into public.collaterals (organization_id, customer_id, category, name, description, condition_notes) values ($1, $2, $3, $4, $5, 'Baik') returning id", [org, customer, category, item, description]);
@@ -71,6 +73,7 @@ for (const [name, nik, category, item, description, market, appraised, amount, d
   await admin("update public.contracts set start_date = start_date - $2::int, due_date = due_date - $2::int where id = $1", [contract, daysAgo]);
   await admin("update public.pledges set start_date = start_date - $2::int, due_date = due_date - $2::int where id = $1", [pledge, daysAgo]);
   await admin("update public.disbursements set disbursed_at = disbursed_at - make_interval(days => $2::int) where pledge_id = $1", [pledge, daysAgo]);
+  if (settled) await call("cashier", "select public.settle_financing($1, (select q.total from public.financing_quote($1) q), 'cash', '')", [pledge]);
 }
 
 // Nasabah demo: terhubung ke data Rizky Pratama lewat kode aktivasi, seperti alur aslinya.

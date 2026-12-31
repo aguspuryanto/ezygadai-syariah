@@ -44,7 +44,7 @@ Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun i
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, dan `0007_separate_approval.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, dan `0008_reports.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -84,6 +84,15 @@ Akad, tanda tangan, dan pencairan harus di hari yang sama (WIB). Jika lewat hari
 - **Pengembalian** hanya bisa setelah lunas, kepada nasabah atau penerima kuasa (nama, NIK, surat kuasa). Status menjadi `closed` dan barang dapat dijaminkan lagi.
 
 Wanprestasi dan lelang belum tersedia.
+
+## Laporan
+Menu **Laporan** dapat dibuka semua petugas perusahaan. Isinya untuk periode yang dipilih (tanggal WIB):
+- Dana dicairkan, pokok diterima, dan ujrah diterima.
+- Rekap per bulan, termasuk jumlah gadai yang cair.
+- Posisi pinjaman berjalan dan yang lewat jatuh tempo. Bagian ini selalu posisi hari ini.
+- Daftar transaksi. Halaman menampilkan 100 terbaru; **Unduh CSV** memuat semuanya dan dapat dibuka di Excel.
+
+Laporan ini mencatat uang masuk dan keluar dari transaksi gadai, bukan pembukuan akuntansi lengkap.
 
 ## Portal nasabah
 Alamatnya `/nasabah`, dengan halaman masuk `/nasabah/masuk` dan pendaftaran akun `/nasabah/daftar`. Petugas masuk di `/login`. Nasabah melihat pinjaman, tagihan hari ini, akad, dan riwayat pembayaran; mengajukan gadai baru beserta foto; mengajukan perpanjangan; mengirim pesan; dan mengubah kontaknya. Pembayaran online belum tersedia.
