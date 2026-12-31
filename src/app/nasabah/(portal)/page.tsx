@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, CalendarClock, CalendarDays, ChevronRight, CirclePlus, Clock, FileText, HandCoins, Headset, History, Scale } from "lucide-react";
+import { Bell, Calculator, CalendarClock, CalendarDays, ChevronRight, CirclePlus, Clock, FileText, HandCoins, Headset, History, Scale } from "lucide-react";
 import { FinancingRow, Logo, Skyline } from "@/components/portal-ui";
 import { firstPhotos, getFinancings, getNotices, getRequests, isRunning, requireProfiles } from "@/lib/customer";
 import { daysUntil, rupiah, tanggalSaja } from "@/lib/domain";
@@ -74,6 +74,12 @@ export default async function PortalHome() {
             <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-brand-100 px-1 py-4 text-center text-xs font-medium text-brand-900"><Icon size={30} className="text-brand-700" />{label}</Link>
           ))}
         </nav>
+
+        <Link href="/nasabah/simulasi" className="card flex items-center gap-3 p-4">
+          <Calculator size={28} className="shrink-0 text-brand-600" />
+          <div className="flex-1"><div className="font-bold">Simulasi pinjaman</div><div className="text-sm text-slate-500">Perkirakan pinjaman dan ujrah barang Anda</div></div>
+          <ChevronRight size={18} className="text-brand-700" />
+        </Link>
 
         <section className="card p-5">
           <div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-bold"><History size={22} className="text-brand-600" /> Riwayat Transaksi</h2><Link href="/nasabah/transaksi" className="flex items-center text-sm font-semibold text-brand-700">Lihat Semua <ChevronRight size={17} /></Link></div>

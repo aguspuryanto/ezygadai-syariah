@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ActionForm from "@/components/action-form";
 import { CollateralFields } from "@/components/fields";
 import { PageTitle } from "@/components/portal-ui";
@@ -13,7 +14,7 @@ export default async function ApplyPage() {
         <section className="card p-5">
           {!profiles.length ? <p className="text-sm text-slate-500">Pengajuan online sedang tidak tersedia. Hubungi petugas.</p> : (
             <ActionForm action={submitPledge} submit="Lanjut ke foto barang">
-              <p className="text-sm text-slate-500">Nilai akhir ditentukan setelah petugas memeriksa dan menaksir barang. Dana cair setelah identitas diverifikasi dan akad disetujui.</p>
+              <p className="text-sm text-slate-500">Nilai akhir ditentukan setelah petugas memeriksa dan menaksir barang. Dana cair setelah identitas diverifikasi dan akad disetujui. <Link href="/nasabah/simulasi" className="font-semibold text-brand-700">Hitung simulasi dulu</Link></p>
               {profiles.length === 1 ? <input type="hidden" name="customer_id" value={profiles[0].id} />
                 : <label className="label">Perusahaan<select className="input" name="customer_id">{profiles.map((p) => <option key={p.id} value={p.id}>{p.organization_name}</option>)}</select></label>}
               <CollateralFields />

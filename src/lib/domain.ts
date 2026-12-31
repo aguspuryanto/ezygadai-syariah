@@ -67,4 +67,10 @@ export function parseRupiah(input: string): number | null {
 
 export const maxFinancing = (appraised: number, percent: number) => Math.floor((appraised * Math.round(percent * 100)) / 10000);
 
+/** Tautan WhatsApp untuk nomor ponsel Indonesia; null untuk telepon kantor atau nomor luar negeri. */
+export function whatsappLink(phone: string | null, message: string): string | null {
+  const number = (phone ?? "").replace(/\D/g, "").replace(/^0/, "62");
+  return /^628\d{7,11}$/.test(number) ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : null;
+}
+
 export const isUuid = (value: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);

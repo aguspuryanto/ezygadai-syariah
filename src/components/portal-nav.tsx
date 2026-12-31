@@ -5,7 +5,7 @@ import { FileText, Headset, House, Settings } from "lucide-react";
 
 const TABS = [
   { href: "/nasabah", label: "Beranda", icon: House, match: /^\/nasabah$/ },
-  { href: "/nasabah/transaksi", label: "Transaksi", icon: FileText, match: /^\/nasabah\/(transaksi|pengajuan|ajukan|perpanjang)/ },
+  { href: "/nasabah/transaksi", label: "Transaksi", icon: FileText, match: /^\/nasabah\/(transaksi|pengajuan|ajukan|perpanjang|simulasi)/ },
   { href: "/nasabah/bantuan", label: "Bantuan", icon: Headset, match: /^\/nasabah\/bantuan/ },
   { href: "/nasabah/pengaturan", label: "Pengaturan", icon: Settings, match: /^\/nasabah\/pengaturan/ },
 ];

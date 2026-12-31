@@ -21,7 +21,7 @@ export default async function PortalSettingsPage({ params }: { params: Promise<{
           <input type="hidden" name="org_id" value={org.id} />
           <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="enabled" defaultChecked={data.portal_enabled} className="h-5 w-5" /> Terima pendaftaran dan pengajuan online</label>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="label">Telepon layanan<input className="input" name="phone" type="tel" defaultValue={data.contact_phone ?? ""} /></label>
+            <label className="label">Telepon layanan<input className="input" name="phone" type="tel" defaultValue={data.contact_phone ?? ""} /><span className="mt-1 block text-xs font-normal text-slate-500">Nomor ponsel (08…) juga menjadi tombol WhatsApp di portal nasabah.</span></label>
             <label className="label">Jam layanan<input className="input" name="hours" maxLength={150} defaultValue={data.contact_hours ?? ""} placeholder="Senin–Jumat 08.00–16.00" /></label>
           </div>
         </ActionForm>

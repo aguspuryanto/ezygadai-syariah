@@ -44,7 +44,7 @@ Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun i
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, dan `0008_reports.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, `0008_reports.sql`, dan `0009_simulation.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos` dan `contract-documents`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -109,6 +109,10 @@ Petugas dapat mencabut akses portal dari halaman data nasabah. Satu akun dapat t
 - Status berubah menjadi "Diproses" saat pembiayaan diajukan petugas atau akad perpanjangan berlaku. Petugas dapat menolak dengan alasan.
 - Pesan nasabah dibalas di menu **Pesan nasabah**. Notifikasi hanya tampil di dalam portal, belum dikirim lewat email atau WhatsApp.
 - Batas per nasabah: 5 pengajuan gadai yang menunggu, 10 foto per barang, dan 20 pesan per jam.
+
+### WhatsApp dan simulasi
+- Halaman **Bantuan** menampilkan tombol WhatsApp jika telepon layanan di menu **Portal nasabah** berupa nomor ponsel Indonesia (08… atau +628…). Telepon kantor hanya tampil sebagai nomor telepon.
+- **Simulasi pinjaman** (`/nasabah/simulasi`) memakai batas pembiayaan dan tarif ujrah dari menu **Kebijakan**. Hasilnya perkiraan, karena nilai barang diisi nasabah sendiri. Rumusnya ada di `src/lib/simulation.ts` dan harus sama dengan migrasi `0003` dan `0004`.
 
 Jika pendaftaran online dimatikan, pendaftaran dan pengajuan baru ditutup. Nasabah yang sudah terhubung tetap dapat melihat datanya.
 
