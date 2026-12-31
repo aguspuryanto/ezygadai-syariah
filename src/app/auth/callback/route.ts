@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { NEXT_COOKIE, safePath } from "@/lib/next-path";
+import { NEXT_COOKIE, portalPath, safePath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
       return response;
     }
   }
-  const login = new URL("/login?konfirmasi=gagal", request.url);
+  const login = new URL(`${portalPath(next) ? "/nasabah/masuk" : "/login"}?konfirmasi=gagal`, request.url);
   if (next) login.searchParams.set("tujuan", next);
   return NextResponse.redirect(login);
 }

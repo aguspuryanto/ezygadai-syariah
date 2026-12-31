@@ -1,6 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safePath } from "@/lib/next-path";
+import { isPortal, portalPath, safePath } from "@/lib/next-path";
+
+const PUBLIC = new Set(["/login", "/daftar", "/nasabah/masuk", "/nasabah/daftar"]);
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -21,11 +23,15 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const { pathname, searchParams } = request.nextUrl;
-  const isPrivate = /^\/(org|nasabah)(\/|$)/.test(pathname);
+  const isPrivate = !PUBLIC.has(pathname);
   if (isPrivate === Boolean(user)) return response;
 
-  const target = new URL(isPrivate ? "/login" : safePath(searchParams.get("tujuan")) ?? "/org", request.url);
-  if (isPrivate && pathname !== "/org" && safePath(pathname)) target.searchParams.set("tujuan", pathname);
+  // Nasabah dan petugas punya halaman masuk serta beranda masing-masing.
+  const portal = isPortal(pathname);
+  const wanted = searchParams.get("tujuan");
+  const home = portal ? portalPath(wanted) ?? "/nasabah" : safePath(wanted) ?? "/org";
+  const target = new URL(!isPrivate ? home : portal ? "/nasabah/masuk" : "/login", request.url);
+  if (isPrivate && pathname !== "/org" && pathname !== "/nasabah" && safePath(pathname)) target.searchParams.set("tujuan", pathname);
   const redirect = NextResponse.redirect(target);
   response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
   return redirect;

@@ -37,7 +37,7 @@ Butuh Node.js 22+. Buka http://localhost:3001 dan masuk dengan salah satu akun b
 | `penaksir@demo.test` | Penaksir |
 | `kasir@demo.test` | Kasir |
 | `viewer@demo.test` | Hanya lihat |
-| `nasabah@demo.test` | Nasabah (portal `/nasabah`) |
+| `nasabah@demo.test` | Nasabah (masuk di `/nasabah/masuk`) |
 
 Data hanya disimpan di memori dan kembali ke awal setiap kali dijalankan. Akun ini tidak ada di Supabase. Backend demo (`scripts/`) bukan untuk produksi.
 
@@ -86,7 +86,7 @@ Akad, tanda tangan, dan pencairan harus di hari yang sama (WIB). Jika lewat hari
 Wanprestasi dan lelang belum tersedia.
 
 ## Portal nasabah
-Alamatnya `/nasabah`. Nasabah melihat pinjaman, tagihan hari ini, akad, dan riwayat pembayaran; mengajukan gadai baru beserta foto; mengajukan perpanjangan; mengirim pesan; dan mengubah kontaknya. Pembayaran online belum tersedia.
+Alamatnya `/nasabah`, dengan halaman masuk `/nasabah/masuk` dan pendaftaran akun `/nasabah/daftar`. Petugas masuk di `/login`. Nasabah melihat pinjaman, tagihan hari ini, akad, dan riwayat pembayaran; mengajukan gadai baru beserta foto; mengajukan perpanjangan; mengirim pesan; dan mengubah kontaknya. Pembayaran online belum tersedia.
 
 ### Menghubungkan akun
 Ada dua cara:
@@ -107,6 +107,8 @@ Akun nasabah tidak membaca tabel secara langsung, hanya melalui fungsi `my_*` ya
 
 ## PWA
 Jalankan `npm run build && npm start`, lalu akses melalui HTTPS (localhost diperbolehkan untuk pengembangan). Browser akan mendaftarkan `public/sw.js`. Gunakan Chrome/Edge menu Install App untuk memasang aplikasi.
+
+Ada dua manifest: `public/manifest.webmanifest` untuk web admin dan `public/nasabah.webmanifest` untuk portal nasabah, yang langsung membuka `/nasabah` dan menjadi dasar aplikasi Android.
 
 Service worker hanya menyimpan aset statis; halaman dan data tidak di-cache. Ikon di `public/icons/` (192x192 dan 512x512) masih sederhana; ganti dengan logo resmi sebelum rilis.
 

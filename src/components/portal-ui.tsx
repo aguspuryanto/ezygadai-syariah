@@ -24,6 +24,28 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+/** Kerangka halaman nasabah sebelum beranda: masuk, daftar, dan hubungkan akun. */
+export function PortalShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+  return (
+    <main className="mx-auto min-h-screen max-w-xl bg-[#f6f8f7] pb-8 shadow-sm">
+      <header className="relative overflow-hidden bg-gradient-to-b from-emerald-50 to-emerald-100 px-5 pb-20 pt-10">
+        <Skyline className="absolute -right-10 bottom-8 w-72 text-brand-500/20" />
+        <div className="relative flex items-center gap-3">
+          <Logo className="h-14 w-14 shrink-0 text-brand-700" />
+          <div><div className="text-xl font-bold leading-tight text-brand-900">EzyGadai <span className="block text-base text-amber-700">Syariah</span></div><div className="text-xs italic text-brand-900">Amanah, Mudah, Sesuai Syariah</div></div>
+        </div>
+      </header>
+      <div className="relative -mt-12 px-4">
+        <section className="card p-6">
+          <h1 className="text-xl font-bold">{title}</h1>
+          <p className="mb-6 mt-1 text-sm text-slate-500">{subtitle}</p>
+          {children}
+        </section>
+      </div>
+    </main>
+  );
+}
+
 export function PageTitle({ children, back = "/nasabah" }: { children: ReactNode; back?: string }) {
   return (
     <header className="flex items-center gap-2 bg-white px-3 py-4 shadow-sm">

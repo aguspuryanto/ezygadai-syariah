@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ActionForm from "@/components/action-form";
 import { PageTitle } from "@/components/portal-ui";
-import { logout } from "@/app/auth/actions";
+import { logoutCustomer } from "@/app/auth/actions";
 import { updateContact } from "@/app/nasabah/actions";
 import { requireProfiles } from "@/lib/customer";
 import { tanggalSaja } from "@/lib/domain";
@@ -31,7 +31,7 @@ export default async function SettingsPage() {
         <section className="card space-y-3 p-5 text-sm">
           <p className="text-slate-500">Masuk sebagai {user.email}. Untuk mengubah nama atau NIK, hubungi petugas.</p>
           <Link href="/nasabah/mulai" className="block font-semibold text-brand-700">Hubungkan perusahaan lain</Link>
-          <form action={logout}><button className="font-semibold text-red-700">Keluar</button></form>
+          <form action={logoutCustomer}><button className="font-semibold text-red-700">Keluar</button></form>
         </section>
       </div>
     </>

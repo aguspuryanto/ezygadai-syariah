@@ -1,0 +1,18 @@
+{
+  "id": "/nasabah",
+  "name": "EzyGadai Syariah",
+  "short_name": "EzyGadai",
+  "description": "Pantau pinjaman, tagihan, dan jatuh tempo gadai syariah Anda.",
+  "lang": "id",
+  "start_url": "/nasabah",
+  "scope": "/nasabah",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0b6545",
+  "icons": [
+    {"src":"/icons/nasabah-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"/icons/nasabah-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"/icons/nasabah-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

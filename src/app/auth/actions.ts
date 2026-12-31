@@ -39,7 +39,9 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   const origin = (await headers()).get("origin");
   const next = safePath(field(form, "tujuan"));
   // Tautan konfirmasi dibuka di browser yang sama, jadi tujuan cukup disimpan di cookie.
-  if (next) (await cookies()).set(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86400 });
+  const store = await cookies();
+  if (next) store.set(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 86400 });
+  else store.delete(NEXT_COOKIE);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: field(form, "email").trim(),
@@ -54,8 +56,17 @@ export async function signup(_: FormState, form: FormData): Promise<FormState> {
   return { success: "Periksa email Anda dan klik tautan konfirmasi untuk mengaktifkan akun." };
 }
 
-export async function logout() {
+async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
+}
+
+export async function logout() {
+  await signOut();
   redirect("/login");
+}
+
+export async function logoutCustomer() {
+  await signOut();
+  redirect("/nasabah/masuk");
 }
