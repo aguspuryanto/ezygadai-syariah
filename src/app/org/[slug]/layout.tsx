@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BarChart3, Building2, Coins, FileText, Gem, Inbox, LayoutDashboard, LogOut, MessageSquare, Smartphone, SlidersHorizontal, UserCog, Users } from "lucide-react";
+import { BarChart3, Building2, Coins, FileText, Gem, History, Inbox, LayoutDashboard, LogOut, MessageSquare, Smartphone, SlidersHorizontal, UserCog, Users } from "lucide-react";
 import { logout } from "@/app/auth/actions";
 import { getOrg } from "@/lib/org";
 import { ROLE_LABEL, isManager } from "@/lib/roles";
@@ -26,6 +26,7 @@ export default async function OrgLayout({ children, params }: { children: ReactN
           {isManager(role) && <Link className="sidebar-link" href={`/org/${org.slug}/kebijakan`}><SlidersHorizontal size={18} /> Kebijakan</Link>}
           {isManager(role) && <Link className="sidebar-link" href={`/org/${org.slug}/akad`}><FileText size={18} /> Templat akad</Link>}
           {isManager(role) && <Link className="sidebar-link" href={`/org/${org.slug}/anggota`}><UserCog size={18} /> Anggota</Link>}
+          {isManager(role) && <Link className="sidebar-link" href={`/org/${org.slug}/aktivitas`}><History size={18} /> Log aktivitas</Link>}
           <Link className="sidebar-link" href="/org"><Building2 size={18} /> Ganti perusahaan</Link>
         </nav>
         <div className="mt-2 md:mt-auto">

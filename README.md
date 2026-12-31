@@ -46,7 +46,7 @@ Folder ini tidak terenkripsi dan tidak ikut ke Git, jadi jangan isi dengan data 
 ## Menyiapkan database
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, `0008_reports.sql`, `0009_simulation.sql`, dan `0010_payment_proofs.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos`, `contract-documents`, dan `payment-proofs`.
+3. Jalankan isi `supabase/migrations/0001_initial_schema.sql`, `0002_auth_roles_rls.sql`, `0003_intake_appraisal_financing.sql`, `0004_contract_disbursement.sql`, `0005_settlement_extension_return.sql`, `0006_customer_portal.sql`, `0007_separate_approval.sql`, `0008_reports.sql`, `0009_simulation.sql`, `0010_payment_proofs.sql`, dan `0011_activity_log.sql` secara berurutan. Migrasi ini juga membuat bucket privat `collateral-photos`, `contract-documents`, dan `payment-proofs`.
 4. Simpan URL project dan anon key ke `.env.local`.
 5. Di Authentication > URL Configuration, isi Site URL dan tambahkan `http://localhost:3000/auth/callback` (serta domain produksi) ke Redirect URLs.
 6. Biarkan **Confirm email** aktif. Undangan dicocokkan dengan email terverifikasi; tanpa konfirmasi, siapa pun dapat mendaftar memakai email orang lain dan menerima undangannya.
@@ -95,6 +95,14 @@ Menu **Laporan** dapat dibuka semua petugas perusahaan. Isinya untuk periode yan
 - Daftar transaksi. Halaman menampilkan 100 terbaru; **Unduh CSV** memuat semuanya dan dapat dibuka di Excel.
 
 Laporan ini mencatat uang masuk dan keluar dari transaksi gadai, bukan pembukuan akuntansi lengkap.
+
+## Log aktivitas
+Menu **Log aktivitas** hanya untuk pemilik dan admin. Isinya siapa melakukan apa dan kapan: data nasabah dan barang, taksiran, persetujuan, akad, uang masuk dan keluar, pengaturan (termasuk rekening tujuan, dengan nilai lama dan baru), serta anggota. Perubahan yang dilakukan nasabah dari portal pada data ini juga tercatat, dengan tanda "Nasabah".
+
+- Trigger di database mencatatnya dalam transaksi yang sama, jadi perubahan lewat API juga tercatat dan tindakan yang gagal tidak tercatat.
+- Tidak ada akun aplikasi yang dapat mengubah atau menghapusnya. Pengelola database (termasuk `service_role`) tetap bisa.
+- Perubahan NIK, telepon, email, dan alamat nasabah dicatat tanpa nilainya.
+- Belum dicatat: login, melihat data, unduh laporan, pesan, serta unggah atau hapus foto dan pindaian. Kejadian sebelum migrasi `0011` tidak ada di log.
 
 ## Portal nasabah
 Alamatnya `/nasabah`, dengan halaman masuk `/nasabah/masuk` dan pendaftaran akun `/nasabah/daftar`. Petugas masuk di `/login`. Nasabah melihat pinjaman, tagihan hari ini, akad, dan riwayat pembayaran; mengajukan gadai baru beserta foto; mengajukan perpanjangan; mengirim pesan; dan mengubah kontaknya. Pembayaran online belum tersedia.
@@ -146,8 +154,9 @@ Service worker hanya menyimpan aset statis; halaman dan data tidak di-cache. Iko
 - customer_requests: pengajuan online (gadai baru dan perpanjangan)
 - customer_messages: pesan antara nasabah dan petugas
 - portal_codes: hash kode aktivasi portal
+- activity_logs: log aktivitas, hanya ditulis oleh trigger
 
 ## Catatan keamanan & syariah
-RLS adalah lapisan awal isolasi tenant, bukan pengganti audit keamanan. Audit trail dan aturan transisi status akad masih perlu diselesaikan sebelum data produksi.
+RLS adalah lapisan awal isolasi tenant, bukan pengganti audit keamanan. Aturan transisi status akad masih perlu diselesaikan sebelum data produksi.
 
 Nominal ujrah pada skema hanya kolom pencatatan. Rumus biaya, dasar perhitungan, akad, denda/ta'widh, perpanjangan, wanprestasi, dan proses penjualan/lelang harus ditetapkan serta ditinjau oleh ahli syariah dan penasihat hukum sesuai regulasi Indonesia. Jangan mengoperasikan aplikasi sebagai layanan pergadaian publik sebelum perizinan dan kepatuhan OJK dipastikan.
